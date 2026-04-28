@@ -29,6 +29,7 @@ from daolib.drivers.nosql.config import NoSQLConnectionEntry
 
 # --- Library Imports ---
 from daolib.drivers.nosql.connector import AbstractNoSQLConnector
+from daolib.drivers.nosql.health import MongoHealthStatus
 from daolib.drivers.nosql.mongo_driver import MongoDriver
 from daolib.exceptions import (
     DaoException,
@@ -402,6 +403,66 @@ class MongoConnector(AbstractNoSQLConnector):
 
     def get_database(self) -> AsyncIOMotorDatabase:
         return self.get_client()[self.database_name]
+
+    async def health_check(self) -> MongoHealthStatus:
+        """Perform a live ping against the MongoDB server.
+
+        Never raises — unhealthy or uninitialized state is returned as a value.
+        Safe to call repeatedly from k8s readiness/liveness probes.
+
+        Returns:
+            ``MongoHealthStatus`` with status, latency_ms, host, and database.
+
+        """
+        host = getattr(self._config, "safe_host_label", "") if self._config else ""
+        database = self._config.database if self._config else ""
+
+        # Guard: connector not yet initialized
+        if not self._client:
+            return MongoHealthStatus(
+                status="uninitialized",
+                host=host,
+                database=database,
+            )
+
+        start = time.perf_counter()
+        try:
+            await self._client.admin.command("ping")
+            latency_ms = (time.perf_counter() - start) * 1000
+
+            LogBuilder(logger).event(LogEvent.MONGO_PING).success().msg(
+                "MongoDB health check passed"
+            ).duration_ms(latency_ms).db_context(
+                system="mongodb",
+                database=database,
+                host=host,
+            ).emit()
+
+            return MongoHealthStatus(
+                status="healthy",
+                latency_ms=latency_ms,
+                host=host,
+                database=database,
+            )
+
+        except Exception as e:
+            latency_ms = (time.perf_counter() - start) * 1000
+
+            LogBuilder(logger).event(LogEvent.MONGO_PING).failure(
+                InfraErrorCode.NET_UNREACHABLE, e
+            ).msg("MongoDB health check failed").duration_ms(latency_ms).db_context(
+                system="mongodb",
+                database=database,
+                host=host,
+            ).emit()
+
+            return MongoHealthStatus(
+                status="unhealthy",
+                latency_ms=latency_ms,
+                error=str(e),
+                host=host,
+                database=database,
+            )
 
     def close(self) -> None:
         """Graceful shutdown."""

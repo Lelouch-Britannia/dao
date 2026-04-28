@@ -9,6 +9,7 @@ from typing import Any
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from daolib.drivers.nosql.config import NoSQLConnectionEntry
+from daolib.drivers.nosql.health import MongoHealthStatus
 
 
 class AbstractNoSQLConnector(ABC):
@@ -39,6 +40,16 @@ class AbstractNoSQLConnector(ABC):
           2. Creating Client
           3. Pinging Server
           4. Binding ODM (Beanie)
+        """
+        ...
+
+    @abstractmethod
+    async def health_check(self) -> MongoHealthStatus:
+        """Perform a live ping and return structured health status.
+
+        Returns ``MongoHealthStatus`` with status, latency, and error.
+        Must never raise — unhealthy state is returned as a value, not an exception.
+        Safe to call from k8s readiness/liveness probes.
         """
         ...
 
