@@ -220,7 +220,7 @@ Three-layer stack — Beanie replaces the DAO layer:
 - **ODM Layer**: Beanie `Document` models (active record — model = data + operations, no DAO wrapper needed)
 - **Error Handling**: Single-tier codes — `InfraErrorCode` only (Beanie exceptions are not wrapped)
 
-> 📖 [NoSQL Architecture](docs/NOSQL/NOSQL-ARCHITECTURE.md)
+> 📖 [NoSQL Architecture](docs/NOSQL/NOSQL-DAO-DESIGN.md)
 
 ---
 
@@ -480,6 +480,6 @@ except MongoODMException as e:
 |----------|-------------|
 | [docs/SQL/SQL-DAO-DESIGN.md](docs/SQL/SQL-DAO-DESIGN.md) | SQL layer design, logging, error handling, transactions |
 | [docs/SQL/API-REFERENCE.md](docs/SQL/API-REFERENCE.md) | Complete SQL API: Configuration, Driver, Connector, DAO, Decorator |
-| [docs/NOSQL/NOSQL-ARCHITECTURE.md](docs/NOSQL/NOSQL-ARCHITECTURE.md) | NoSQL layer design, ODM integration, async patterns |
+| [docs/NOSQL/NOSQL-DAO-DESIGN.md](docs/NOSQL/NOSQL-DAO-DESIGN.md) | NoSQL layer design, ODM integration, async patterns |
 
 ---
