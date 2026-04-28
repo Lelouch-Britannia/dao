@@ -29,6 +29,10 @@ dependencies = [
     "sqlalchemy>=2.0.0",
     "pyyaml>=6.0.0",
     "pandas>=2.0.0",
+    "pydantic>=2.13.3",
+    "python-dotenv>=1.2.2",
+    "setuptools>=82.0.1",
+    "sqlglot>=30.6.0",
 ]
 
 [project.optional-dependencies]
