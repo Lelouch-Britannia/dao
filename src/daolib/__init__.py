@@ -1,5 +1,4 @@
-"""
-Database Access Object Library (DAO).
+"""Database Access Object Library (DAO).
 
 A comprehensive library for SQL and NoSQL database access with support for
 SQLAlchemy, MongoDB (Motor/Beanie), and structured error handling.
@@ -28,6 +27,7 @@ from daolib.drivers.sql.database_connection import (
 from daolib.drivers.sql.driver import SQLDriver
 from daolib.exceptions import DaoException, SqlDaoException
 from daolib.logger import LogBuilder
+
 
 __version__ = "2.0.0"
 

@@ -1,5 +1,4 @@
-"""
-Configuration module for SQL Database Connectivity.
+"""Configuration module for SQL Database Connectivity.
 
 Encapsulates credentials, connection parameters, pooling settings, and URI generation.
 Supports PostgreSQL, MySQL, SQLite, and SQL Server with industry-standard SSL/TLS handling.
@@ -15,6 +14,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from daolib.constants import Constants
 
+
 logger = logging.getLogger(__name__)
 
 # Constants for validation
@@ -26,8 +26,7 @@ MIN_DB_NUMBER = 1
 
 
 class DbConnectionEntry(BaseModel):
-    """
-    Data carrier for SQL database connection parameters.
+    """Data carrier for SQL database connection parameters.
 
     Decouples configuration loading (YAML/Env) from Driver usage.
 
@@ -172,9 +171,8 @@ class DbConnectionEntry(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def validate_system_specific_config(self) -> "DbConnectionEntry":  # noqa: C901
-        """
-        Validate system-specific configuration (Pydantic v2 hook).
+    def validate_system_specific_config(self) -> "DbConnectionEntry":
+        """Validate system-specific configuration (Pydantic v2 hook).
 
         Raises ValueError on validation failures.
         """
@@ -235,8 +233,7 @@ class DbConnectionEntry(BaseModel):
 
     @property
     def connection_string(self) -> str:
-        """
-        Build a SQL connection string with safe URL encoding.
+        """Build a SQL connection string with safe URL encoding.
 
         Centralizes logic to avoid 'Double URI' anti-pattern.
 
@@ -317,9 +314,8 @@ class DbConnectionEntry(BaseModel):
 
         return f"{Constants.DatabaseType.from_string(normalized_system).schema}{auth_path}{host_part}/{self.database}"
 
-    def build_ssl_query_params(self) -> str:  # noqa: C901
-        """
-        Build optional SSL/TLS query parameters for the connection string.
+    def build_ssl_query_params(self) -> str:
+        """Build optional SSL/TLS query parameters for the connection string.
 
         Note: SQL Server SSL parameters are handled in connection_string() directly.
 
@@ -372,8 +368,7 @@ class DbConnectionEntry(BaseModel):
         return ""
 
     def safe_host_label(self) -> str:
-        """
-        Return a log-safe host identifier (no credentials).
+        """Return a log-safe host identifier (no credentials).
 
         Compliant with Logging Standard Section 9.2.
 
@@ -391,8 +386,7 @@ class DbConnectionEntry(BaseModel):
         return f"{self.host}:{self.port}"
 
     def __repr__(self) -> str:
-        """
-        SECURITY: Strict redaction of password in object representation.
+        """SECURITY: Strict redaction of password in object representation.
 
         Prevents accidental leakage if config object is printed.
 

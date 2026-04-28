@@ -2,19 +2,18 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from ioops.entries.file_io_entries import FileReadEntry
-from ioops.mount_io.yaml_file_operator import YamlFileOperator
-
 from daolib.constants import Constants
 from daolib.drivers.sql.config import DbConnectionEntry
 from daolib.drivers.sql.database_config import DatabaseConfig
+from ioops.entries.file_io_entries import FileReadEntry
+from ioops.mount_io.yaml_file_operator import YamlFileOperator
+
 
 logging = logging.getLogger(__name__)
 
 
 class ConfigLoader:
-    """
-    Load database configurations from YAML files.
+    """Load database configurations from YAML files.
 
     Usage:
         loader = ConfigLoader()
@@ -36,8 +35,7 @@ class ConfigLoader:
         config_path: str | Path,
         passwords: dict[str, str],
     ) -> list[DatabaseConfig]:
-        """
-        Load database configurations from YAML file.
+        """Load database configurations from YAML file.
 
         Args:
             config_path: Path to YAML configuration file (string or Path object)
@@ -59,8 +57,7 @@ class ConfigLoader:
         data: list[dict[Any, Any]],
         passwords: dict[str, str],
     ) -> list[DatabaseConfig]:
-        """
-        Load database configurations from list of dictionaries.
+        """Load database configurations from list of dictionaries.
 
         Args:
             data: List of database configuration dictionaries

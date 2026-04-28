@@ -12,6 +12,7 @@ from daolib.drivers.sql.database_connection import (
 )
 from daolib.drivers.sql.driver import SQLDriver, SQLQueryLogger
 
+
 __all__ = [
     "BaseDAOInterface",
     "ConfigLoader",

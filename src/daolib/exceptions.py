@@ -1,5 +1,4 @@
-"""
-Exception definitions for the DB DAO Library.
+"""Exception definitions for the DB DAO Library.
 
 Provides structured error wrapping with stable error codes for observability.
 
@@ -11,9 +10,8 @@ Error Code Taxonomy:
 from daolib.constants import DaoErrorCode, InfraErrorCode
 
 
-class DaoException(Exception):  # noqa: N818
-    """
-    Base exception for all Database Access Object errors.
+class DaoException(Exception):
+    """Base exception for all Database Access Object errors.
 
     Carries a structured error code and the original cause.
 
@@ -47,8 +45,7 @@ class DaoException(Exception):  # noqa: N818
 
 
 class SqlDaoException(DaoException):
-    """
-    Raised for SQL database failures at both driver and DAO layers.
+    """Raised for SQL database failures at both driver and DAO layers.
 
     Error Codes:
         - InfraErrorCode (1000-9999): Driver/Connector failures (connect, ping, pool)

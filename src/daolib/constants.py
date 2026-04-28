@@ -34,8 +34,7 @@ class Constants:
     }
 
     class DatabaseType(str, Enum):
-        """
-        Supported database types with associated connection metadata.
+        """Supported database types with associated connection metadata.
 
         Consolidates database type identification with URI schema and default port.
         Single source of truth for all database-specific configuration.
@@ -48,8 +47,7 @@ class Constants:
 
         @property
         def schema(self) -> str:
-            """
-            Get SQLAlchemy URI schema for this database type.
+            """Get SQLAlchemy URI schema for this database type.
 
             Returns:
                 URI schema string (e.g., 'postgresql+psycopg2://')
@@ -59,8 +57,7 @@ class Constants:
 
         @property
         def default_port(self) -> int:
-            """
-            Get default port for this database type.
+            """Get default port for this database type.
 
             Returns:
                 Default port number (0 for SQLite)
@@ -70,8 +67,7 @@ class Constants:
 
         @classmethod
         def from_string(cls, db_type: str) -> Constants.DatabaseType:
-            """
-            Convert string to DatabaseType enum.
+            """Convert string to DatabaseType enum.
 
             Args:
                 db_type: Database type string (e.g., 'postgresql', 'mysql', 'mssql')
@@ -97,8 +93,7 @@ class Constants:
 
 @unique
 class LogEvent(str, Enum):
-    """
-    Mandatory Event Taxonomy as per Section 7 of Logging Design Doc.
+    """Mandatory Event Taxonomy as per Section 7 of Logging Design Doc.
 
     These values populate the 'event.action' field.
     """
@@ -116,8 +111,7 @@ class LogEvent(str, Enum):
 
 @unique
 class LogOutcome(str, Enum):
-    """
-    Mandatory Outcome values as per Section 4.1.
+    """Mandatory Outcome values as per Section 4.1.
 
     These values populate the 'event.outcome' field.
     """
@@ -129,8 +123,7 @@ class LogOutcome(str, Enum):
 
 @unique
 class InfraErrorCode(IntEnum):
-    """
-    Infrastructure-level error codes for Driver/Connector layer.
+    """Infrastructure-level error codes for Driver/Connector layer.
 
     Used by SQLDriver, MongoDriver, and connectors for infrastructure failures.
     These values populate the 'error.code' field in driver-level logs.
@@ -171,8 +164,7 @@ class InfraErrorCode(IntEnum):
 
 @unique
 class DaoErrorCode(IntEnum):
-    """
-    DAO-level error codes for query execution failures.
+    """DAO-level error codes for query execution failures.
 
     Used by BaseSqlDao when wrapping SQLAlchemy exceptions.
     Aligned with SQLAlchemy exception hierarchy.
@@ -210,8 +202,7 @@ class DaoErrorCode(IntEnum):
 
 @unique
 class DatabaseRole(str, Enum):
-    """
-    Database role types for multi-database support.
+    """Database role types for multi-database support.
 
     Supports multiple aliases that map to canonical role values.
     """
@@ -221,8 +212,7 @@ class DatabaseRole(str, Enum):
 
     @classmethod
     def normalize(cls, value: str) -> DatabaseRole:
-        """
-        Normalize alias or value to canonical DatabaseRole enum.
+        """Normalize alias or value to canonical DatabaseRole enum.
 
         Args:
             value: Role name or alias (e.g., 'primary', 'write', 'rw')
@@ -255,8 +245,7 @@ class DatabaseRole(str, Enum):
 
 @unique
 class Environment(str, Enum):
-    """
-    Environment types for database configuration.
+    """Environment types for database configuration.
 
     Supports multiple aliases that map to canonical environment values.
     """
@@ -268,8 +257,7 @@ class Environment(str, Enum):
 
     @classmethod
     def normalize(cls, value: str) -> Environment:
-        """
-        Normalize alias or value to canonical Environment enum.
+        """Normalize alias or value to canonical Environment enum.
 
         Args:
             value: Environment name or alias (e.g., 'production', 'prod', 'dev')

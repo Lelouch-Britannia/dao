@@ -16,13 +16,13 @@ from daolib.constants import InfraErrorCode, LogEvent
 from daolib.drivers.sql.config import AbstractDBDriver, DbConnectionEntry
 from daolib.logger import LogBuilder
 
+
 # SDKs MUST use __name__ (Section 2.2)
 logger = logging.getLogger(__name__)
 
 
 class SQLQueryLogger:
-    """
-    SQLAlchemy Event Listener for query-level logging.
+    """SQLAlchemy Event Listener for query-level logging.
 
     Logs sql.query events with statement hashing (Section 6.2.4).
 
@@ -47,8 +47,7 @@ class SQLQueryLogger:
         host_label: str,
         role: str,
     ) -> None:
-        """
-        Initialize query logger with database context.
+        """Initialize query logger with database context.
 
         Args:
             logger: Logger instance for emitting logs
@@ -82,10 +81,9 @@ class SQLQueryLogger:
         _statement: str,
         _parameters: object,
         context: object,
-        _executemany: bool,  # noqa: FBT001
+        _executemany: bool,
     ) -> None:
-        """
-        SQLAlchemy event hook that fires before SQL statement execution.
+        """SQLAlchemy event hook that fires before SQL statement execution.
 
         Args:
             conn: Database connection
@@ -103,8 +101,7 @@ class SQLQueryLogger:
         context._query_start_time = time.perf_counter()  # noqa: SLF001
 
     def _get_operation(self, context: object) -> str:
-        """
-        Extract operation type from ExecutionContext flags.
+        """Extract operation type from ExecutionContext flags.
 
         Args:
             context: ExecutionContext object
@@ -141,10 +138,9 @@ class SQLQueryLogger:
         statement: str,
         parameters: object,
         context: object,
-        executemany: bool,  # noqa: FBT001
+        executemany: bool,
     ) -> None:
-        """
-        SQLAlchemy event hook that fires after successful SQL statement execution.
+        """SQLAlchemy event hook that fires after successful SQL statement execution.
 
         Args:
             conn: Database connection
@@ -196,8 +192,7 @@ class SQLQueryLogger:
         ).level(logging.DEBUG).emit()
 
     def handle_error(self, exception_context: object) -> None:
-        """
-        SQLAlchemy event hook that fires when query execution fails.
+        """SQLAlchemy event hook that fires when query execution fails.
 
         Args:
             exception_context: ExceptionContext object containing exception details,
@@ -256,8 +251,7 @@ class SQLQueryLogger:
 
 
 class SQLDriver(AbstractDBDriver):
-    """
-    The Mechanic: Knows how to speak 'SQLAlchemy' and create engines.
+    """The Mechanic: Knows how to speak 'SQLAlchemy' and create engines.
 
     Does not manage global state (DatabaseConnection does that).
 
@@ -283,8 +277,7 @@ class SQLDriver(AbstractDBDriver):
         *,
         enable_query_logging: bool = True,
     ) -> None:
-        """
-        Initialize SQL driver with single database config.
+        """Initialize SQL driver with single database config.
 
         Args:
             config: Database configuration (connection params, pool settings)
@@ -301,7 +294,7 @@ class SQLDriver(AbstractDBDriver):
         self.label = label
 
         # Extract role from label for logging (format: {env}-{role})
-        self.role = label.split("-")[-1] if "-" in label else "unknown"
+        self.role = label.rsplit("-", maxsplit=1)[-1] if "-" in label else "unknown"
 
         # Initialize engine state (None until connect() called)
         self.engine: Engine | None = None
@@ -310,9 +303,8 @@ class SQLDriver(AbstractDBDriver):
         self._enable_query_logging = enable_query_logging
         self._query_logger: SQLQueryLogger | None = None
 
-    def connect(self) -> Engine:  # noqa: C901, PLR0912, PLR0915
-        """
-        Create SQLAlchemy engine with fail-fast validation and logging.
+    def connect(self) -> Engine:
+        """Create SQLAlchemy engine with fail-fast validation and logging.
 
         Returns:
             Engine: SQLAlchemy engine instance
@@ -464,8 +456,7 @@ class SQLDriver(AbstractDBDriver):
         builder: "LogBuilder",
         config: DbConnectionEntry,
     ) -> "LogBuilder":
-        """
-        Add pool configuration fields to LogBuilder (database-aware).
+        """Add pool configuration fields to LogBuilder (database-aware).
 
         Args:
             builder: LogBuilder instance for fluent API chaining
@@ -498,8 +489,7 @@ class SQLDriver(AbstractDBDriver):
         return builder
 
     def _log_connection_error(self, error_code: InfraErrorCode, exc: Exception) -> None:
-        """
-        Log connection failure with error details.
+        """Log connection failure with error details.
 
         Args:
             error_code: InfraErrorCode enum (CONF_INVALID, NET_TIMEOUT, etc.)
@@ -521,8 +511,7 @@ class SQLDriver(AbstractDBDriver):
         ).emit()
 
     def _cleanup_engine(self, engine: Engine | None) -> None:
-        """
-        Cleanup partially created engine on failure.
+        """Cleanup partially created engine on failure.
 
         Args:
             engine: Engine instance (may be None or initialized)
@@ -538,8 +527,7 @@ class SQLDriver(AbstractDBDriver):
                 engine.dispose()
 
     def disconnect(self) -> None:
-        """
-        Close engine connection safely and log SQL_CLOSE event.
+        """Close engine connection safely and log SQL_CLOSE event.
 
         Note:
             Never raises exceptions (cleanup method). Always sets state to None
@@ -557,7 +545,7 @@ class SQLDriver(AbstractDBDriver):
                     host=self.config.safe_host_label(),
                     role=self.role,
                 ).level(logging.INFO).emit()
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 LogBuilder(logger).event(LogEvent.SQL_CLOSE).failure(
                     InfraErrorCode.UNKNOWN_FATAL,
                     e,
@@ -580,8 +568,7 @@ class SQLDriver(AbstractDBDriver):
         engine: Engine,
         query_logger: SQLQueryLogger,
     ) -> None:
-        """
-        Register SQLQueryLogger event listeners on engine.
+        """Register SQLQueryLogger event listeners on engine.
 
         Args:
             engine: SQLAlchemy Engine instance

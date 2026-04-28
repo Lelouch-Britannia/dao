@@ -7,14 +7,14 @@ from daolib.drivers.sql.config import (
     DbConnectionEntry,
 )
 
+
 # Label format constants
 LABEL_PARTS_LEGACY = 2  # {env}-{role}
 LABEL_PARTS_MULTI_DB = 3  # {env}-{number}-{role}
 
 
 class DatabaseConfig(BaseModel):
-    """
-    Configuration for a single labeled database engine.
+    """Configuration for a single labeled database engine.
 
     Label format (supports both):
         - Legacy: {env}-{role} (e.g., 'dev-primary', 'prod-secondary')
@@ -41,8 +41,7 @@ class DatabaseConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_and_split_label(self) -> "DatabaseConfig":
-        """
-        Validate label format and extract environment, number (optional), and role components.
+        """Validate label format and extract environment, number (optional), and role components.
 
         Supports both formats:
         - Legacy: {env}-{role} (e.g., 'dev-primary')

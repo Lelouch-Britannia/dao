@@ -1,5 +1,4 @@
-"""
-Fluent Interface for building structured, compliant logs.
+"""Fluent Interface for building structured, compliant logs.
 
 Enforces the Logging Standard schema without requiring developers to memorize field names.
 """
@@ -11,8 +10,7 @@ from daolib.constants import InfraErrorCode, LogEvent, LogOutcome
 
 
 class LogBuilder:
-    """
-    Fluent Interface to build compliant logs per Logging Standard.
+    """Fluent Interface to build compliant logs per Logging Standard.
 
     Usage Examples:
         # Success event
@@ -33,8 +31,7 @@ class LogBuilder:
         self._exc_info = False
 
     def event(self, evt: LogEvent) -> "LogBuilder":
-        """
-        Set event.action (Section 4.1 - Required).
+        """Set event.action (Section 4.1 - Required).
 
         Args:
             evt: LogEvent enum value for the action type.
@@ -47,8 +44,7 @@ class LogBuilder:
         return self
 
     def success(self) -> "LogBuilder":
-        """
-        Set event.outcome = success (Section 4.1).
+        """Set event.outcome = success (Section 4.1).
 
         Returns:
             Self for method chaining.
@@ -59,8 +55,7 @@ class LogBuilder:
         return self
 
     def failure(self, code: InfraErrorCode, exc: Exception) -> "LogBuilder":
-        """
-        Set event.outcome = failure and populate error schema (Section 5).
+        """Set event.outcome = failure and populate error schema (Section 5).
 
         Automatically sets level to ERROR and enables stack trace.
         """
@@ -73,8 +68,7 @@ class LogBuilder:
         return self
 
     def msg(self, message: str) -> "LogBuilder":
-        """
-        Set the human-readable message (Section 4.1 - Required).
+        """Set the human-readable message (Section 4.1 - Required).
 
         Args:
             message: Human-readable log message.
@@ -87,8 +81,7 @@ class LogBuilder:
         return self
 
     def duration_ms(self, ms: float) -> "LogBuilder":
-        """
-        Set duration_ms for operational events (Section 4.3).
+        """Set duration_ms for operational events (Section 4.3).
 
         Args:
             ms: Duration in milliseconds.
@@ -105,10 +98,9 @@ class LogBuilder:
         system: str,
         database: str,
         host: str,
-        **extra_db_fields: Any,  # noqa: ANN401
+        **extra_db_fields: Any,
     ) -> "LogBuilder":
-        """
-        Set mandatory DB context fields (Section 6.2).
+        """Set mandatory DB context fields (Section 6.2).
 
         Args:
             system: mongodb, postgresql, mysql, etc.
@@ -123,9 +115,8 @@ class LogBuilder:
         self._context.update(extra_db_fields)
         return self
 
-    def field(self, key: str, value: Any) -> "LogBuilder":  # noqa: ANN401
-        """
-        Add arbitrary structured field (use sparingly).
+    def field(self, key: str, value: Any) -> "LogBuilder":
+        """Add arbitrary structured field (use sparingly).
 
         Args:
             key: Field name in dot notation (e.g., db.host).
@@ -139,8 +130,7 @@ class LogBuilder:
         return self
 
     def level(self, lvl: int) -> "LogBuilder":
-        """
-        Override log level (default: INFO for success, ERROR for failure).
+        """Override log level (default: INFO for success, ERROR for failure).
 
         Args:
             lvl: Python logging level constant (e.g., logging.DEBUG).
@@ -153,8 +143,7 @@ class LogBuilder:
         return self
 
     def emit(self) -> None:
-        """
-        Emit the log record to the configured logger.
+        """Emit the log record to the configured logger.
 
         This respects the application's logging configuration (Section 2.2).
         """
