@@ -242,6 +242,7 @@ All MongoDB operations emit structured logs using the LogEvent taxonomy:
 | `MONGO_INIT` | Client initialization | INFO/ERROR | db.host, db.name, db.pool.min, db.pool.max |
 | `MONGO_PING` | Connection health check | INFO/ERROR | db.host, duration_ms |
 | `MONGO_ODM_INIT` | Beanie model binding | INFO/ERROR | db.name, model_count |
+| `MONGO_QUERY` | Per-query command monitoring (optional) | DEBUG/ERROR | db.host, db.name, db.statement_hash, db.operation, duration_ms |
 | `MONGO_CLOSE` | Client disconnection | INFO | - |
 
 ### 3.2 LogBuilder Architecture
