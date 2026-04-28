@@ -1,6 +1,8 @@
 """Database drivers for SQL and NoSQL connection management."""
 
+from daolib.drivers.base_config_loader import AbstractConfigLoader
 from daolib.drivers.nosql.config import AbstractDBDriver, NoSQLConnectionEntry
+from daolib.drivers.nosql.config_loader import NoSQLConfigLoader
 from daolib.drivers.nosql.connector import AbstractNoSQLConnector
 from daolib.drivers.nosql.mongo_connector import MongoConnector
 from daolib.drivers.nosql.mongo_driver import MongoDriver, QueryLogger
@@ -17,6 +19,7 @@ from daolib.drivers.sql.driver import SQLDriver
 
 
 __all__ = [
+    "AbstractConfigLoader",
     "AbstractDBDriver",
     "AbstractNoSQLConnector",
     "ConfigLoader",
@@ -27,6 +30,7 @@ __all__ = [
     "HealthStatus",
     "MongoConnector",
     "MongoDriver",
+    "NoSQLConfigLoader",
     "NoSQLConnectionEntry",
     "PoolMetrics",
     "QueryLogger",

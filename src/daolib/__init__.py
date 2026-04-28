@@ -15,7 +15,9 @@ from daolib.constants import (
 )
 from daolib.dao.sql.base_sql_dao import BaseHelperSqlDao
 from daolib.dao.sql.decorator import InjectConnection
+from daolib.drivers.base_config_loader import AbstractConfigLoader
 from daolib.drivers.nosql.config import AbstractDBDriver, NoSQLConnectionEntry
+from daolib.drivers.nosql.config_loader import NoSQLConfigLoader
 from daolib.drivers.nosql.connector import AbstractNoSQLConnector
 from daolib.drivers.nosql.mongo_connector import MongoConnector
 from daolib.drivers.nosql.mongo_driver import MongoDriver, QueryLogger
@@ -41,6 +43,7 @@ from daolib.logger import LogBuilder
 __version__ = "2.0.0"
 
 __all__ = [
+    "AbstractConfigLoader",
     "AbstractDBDriver",
     "AbstractNoSQLConnector",
     "BaseHelperSqlDao",
@@ -64,6 +67,7 @@ __all__ = [
     "MongoConnector",
     "MongoDriver",
     "MongoODMException",
+    "NoSQLConfigLoader",
     "NoSQLConnectionEntry",
     "PoolMetrics",
     "QueryLogger",
