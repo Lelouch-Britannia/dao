@@ -9,7 +9,7 @@ description = "Database Access Object Library for SQL and NoSQL databases"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
-    { name = "Mayank Pershad", email = "" }
+    { name = "Mayank Pershad", email = "pershadmayank@gmail.com" }
 ]
 keywords = ["database", "dao", "sql", "nosql", "mongodb", "sqlalchemy", "orm"]
 classifiers = [
@@ -60,6 +60,14 @@ arrow = [
     "pyarrow>=22.0.0",
     "pymongoarrow>=1.0.0",
 ]
+
+  mongodb = [
+      "beanie>=1.26.0",
+  ]
+
+  all = [
+      "DAO[postgresql,mysql,sql-server,arrow,mongodb]",
+  ]
 
 all = [
     "DAO[postgresql,mysql,sql-server,arrow]",
