@@ -25,6 +25,11 @@ class Constants:
         trust_cert = "trust_cert"
         use_ssl = "use_ssl"
 
+        # NoSQL-specific keys
+        min_pool_size = "min_pool_size"
+        max_pool_size = "max_pool_size"
+        use_srv = "use_srv"
+
     # Database type metadata: (schema, default_port)
     _DB_TYPE_METADATA: ClassVar[dict[str, tuple[str, int]]] = {
         "postgresql": ("postgresql+psycopg2://", 5432),
