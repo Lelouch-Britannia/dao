@@ -44,6 +44,33 @@ class DaoException(Exception):
         super().__init__(f"[{err_code.name}] {msg}")
 
 
+class MongoConnectionException(DaoException):
+    """Raised when the library fails to establish a network connection or handshake with MongoDB.
+
+    Error Codes: InfraErrorCode (2000-2999 for NET_*, 3000-3999 for AUTH_*)
+
+    Examples:
+        MongoConnectionException(InfraErrorCode.NET_TIMEOUT, "Connection attempt timed out", exc)
+        MongoConnectionException(InfraErrorCode.NET_UNREACHABLE, "Host/port unreachable", exc)
+        MongoConnectionException(InfraErrorCode.AUTH_FAILURE, "Invalid credentials", exc)
+
+    """
+
+
+class MongoODMException(DaoException):
+    """Raised when the ODM (Object Document Mapper) fails to initialize.
+
+    Usually indicates a code or schema error (e.g., bad model definition).
+
+    Error Codes: InfraErrorCode (4000-4999 for ODM_*, DATA_*)
+
+    Examples:
+        MongoODMException(InfraErrorCode.ODM_INIT_FAIL, "Beanie model registration failed", exc)
+        MongoODMException(InfraErrorCode.DATA_VALIDATION, "Schema validation error", exc)
+
+    """
+
+
 class SqlDaoException(DaoException):
     """Raised for SQL database failures at both driver and DAO layers.
 

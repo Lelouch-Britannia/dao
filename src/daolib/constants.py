@@ -31,6 +31,7 @@ class Constants:
         "mysql": ("mysql+pymysql://", 3306),
         "sqlite": ("sqlite:///", 0),
         "mssql": ("mssql+pyodbc://", 1433),
+        "mongodb": ("mongodb://", 27017),
     }
 
     class DatabaseType(str, Enum):
@@ -44,13 +45,14 @@ class Constants:
         MYSQL = "mysql"
         SQLITE = "sqlite"
         SQL_SERVER = "mssql"
+        MONGODB = "mongodb"
 
         @property
         def schema(self) -> str:
-            """Get SQLAlchemy URI schema for this database type.
+            """Get URI schema prefix for this database type.
 
             Returns:
-                URI schema string (e.g., 'postgresql+psycopg2://')
+                URI schema string (e.g., 'postgresql+psycopg2://', 'mongodb://')
 
             """
             return Constants._DB_TYPE_METADATA[self.value][0]
