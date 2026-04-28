@@ -108,6 +108,13 @@ class LogEvent(str, Enum):
     SQL_QUERY = "sql.query"
     SQL_CLOSE = "sql.close"
 
+    # --- NoSQL / MongoDB Events (Section 7.2) ---
+    MONGO_INIT = "mongo.init"
+    MONGO_PING = "mongo.ping"
+    MONGO_ODM_INIT = "mongo.odm.init"
+    MONGO_QUERY = "mongo.query"
+    MONGO_CLOSE = "mongo.close"
+
 
 @unique
 class LogOutcome(str, Enum):
