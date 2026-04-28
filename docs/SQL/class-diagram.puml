@@ -1,0 +1,293 @@
+@startuml DAO_Class_Diagram
+!theme plain
+skinparam classAttributeIconSize 0
+
+' Enums and Constants
+class Constants <<class>> {
+    +DBConstants
+    +DatabaseType
+    +_DB_TYPE_METADATA
+}
+
+enum Constants_DatabaseType {
+    POSTGRESQL
+    MYSQL
+    SQLITE
+    SQL_SERVER
+    --
+    +schema : str
+    +default_port : int
+    --
+    +from_string(db_type: str) : DatabaseType
+}
+
+enum LogEvent {
+    SQL_INIT
+    SQL_PING
+    SQL_POOL_READY
+    SQL_QUERY
+    SQL_CLOSE
+}
+
+enum InfraErrorCode <<IntEnum>> {
+    CONF_INVALID = 1001
+    CONF_MISSING_CREDS = 1002
+    CONF_SSL_ERROR = 1003
+    CONF_POOL_INVALID = 1004
+    NET_UNREACHABLE = 2001
+    NET_TIMEOUT = 2002
+    AUTH_FAILURE = 3001
+    QUERY_SYNTAX = 4002
+    UNKNOWN_FATAL = 9999
+}
+
+enum DaoErrorCode <<IntEnum>> {
+    INTEGRITY_ERROR = 50090
+    OPERATIONAL_ERROR = 50091
+    DATA_ERROR = 50092
+    PROGRAMMING_ERROR = 50093
+    SQLALCHEMY_ERROR = 50094
+    INTEGRITY_SELECT = 50095
+    OPERATIONAL_SELECT = 50096
+    DATA_SELECT = 50097
+    PROGRAMMING_SELECT = 50098
+    UNKNOWN_ERROR = 50099
+}
+
+enum DatabaseRole {
+    PRIMARY
+    SECONDARY
+    --
+    +normalize(value: str) : DatabaseRole
+}
+
+enum Environment {
+    PROD
+    DEV
+    STAGING
+    REPLICA
+    --
+    +normalize(value: str) : Environment
+}
+
+' Logging
+class LogBuilder {
+    -logger : Logger
+    -_context : dict
+    -_level : int
+    -_msg : str
+    -_exc_info : bool
+    --
+    +event(evt: LogEvent) : LogBuilder
+    +success() : LogBuilder
+    +failure(code: InfraErrorCode, exc: Exception) : LogBuilder
+    +msg(message: str) : LogBuilder
+    +duration_ms(ms: float) : LogBuilder
+    +db_context(system, database, host, **extra) : LogBuilder
+    +field(key: str, value: Any) : LogBuilder
+    +level(lvl: int) : LogBuilder
+    +emit() : void
+}
+
+' Exceptions
+class DaoException {
+    +err_code : InfraErrorCode | DaoErrorCode
+    +msg : str
+    +original_exception : Exception
+}
+
+class SqlDaoException {
+}
+
+' Configuration Layer
+class DbConnectionEntry <<BaseModel>> {
+    +system : str
+    +username : str
+    +password : str
+    +host : str
+    +database : str
+    +port : int
+    +pool_size : int
+    +max_overflow : int
+    +pool_recycle : int
+    +pool_timeout : int
+    +query_timeout : int
+    +pool_pre_ping : bool
+    +use_ssl : bool
+    +ssl_verify : bool
+    +ssl_ca_path : str
+    +trust_cert : bool
+    --
+    +connection_string : str
+    +build_ssl_query_params() : str
+    +safe_host_label() : str
+}
+
+class DatabaseConfig <<BaseModel>> {
+    +label : str
+    +config : DbConnectionEntry
+    +critical : bool
+    +env : str
+    +role : str
+    +is_primary : bool
+    +is_secondary : bool
+}
+
+class ConfigLoader {
+    +{static} load_from_yaml(config_path, passwords) : list<DatabaseConfig>
+    +{static} load(data, passwords) : list<DatabaseConfig>
+}
+
+' Driver Layer
+abstract class AbstractDBDriver {
+    +{abstract} connect() : Engine
+    +{abstract} disconnect() : void
+}
+
+class SQLDriver {
+    +config : DbConnectionEntry
+    +label : str
+    +role : str
+    +engine : Engine
+    -_enable_query_logging : bool
+    -_query_logger : SQLQueryLogger
+    --
+    +connect() : Engine
+    +disconnect() : void
+    -_register_query_logger(engine, query_logger) : void
+    -_log_connection_error(error_code, exc) : void
+    -_cleanup_engine(engine) : void
+    -_add_pool_fields(builder, config) : LogBuilder
+}
+
+class SQLQueryLogger {
+    +logger : Logger
+    +database : str
+    +host_label : str
+    +role : str
+    --
+    +before_cursor_execute(conn, cursor, stmt, params, context, executemany) : void
+    +after_cursor_execute(conn, cursor, stmt, params, context, executemany) : void
+    +handle_error(exception_context) : void
+    -_get_operation(context) : str
+}
+
+' Connector Layer
+class DatabaseConnection {
+    -_label : str
+    -_config : DbConnectionEntry
+    -_critical : bool
+    -_engine : Engine
+    -_lock : Lock
+    -_initialized : bool
+    --
+    +get_connection() : Connection
+    +check_health() : HealthStatus
+    +get_pool_metrics() : PoolMetrics
+    +dispose() : void
+    +label : str
+    +critical : bool
+    +dialect : str
+    +supports_transactions : bool
+    -_initialize() : void
+}
+
+class PoolMetrics <<dataclass>> {
+    +host_label : str
+    +label : str
+    +pool_size : int
+    +checked_out : int
+    +checked_in : int
+    +overflow : int
+    +total : int
+}
+
+class HealthStatus <<BaseModel>> {
+    +label : str
+    +status : str
+    +latency_ms : float
+    +error : str
+    +critical : bool
+}
+
+class ConnectionFactory {
+    -_databases : dict<str, DatabaseConnection>
+    --
+    +register_database(config: DatabaseConfig) : void
+    +get_database(label: str) : DatabaseConnection
+    +unregister_database(label: str) : void
+    +dispose_all() : void
+    +get_all_metrics() : dict
+    +get_host_pool_summary(host_label) : dict
+    +health_check(timeout) : dict
+    +list_databases() : list<str>
+}
+
+' DAO Layer
+abstract class BaseDAOInterface {
+    +{abstract} read(connection, query, params) : list<Row>
+    +{abstract} insert(connection, query, params) : CursorResult
+    +{abstract} update(connection, query, params) : CursorResult
+    +{abstract} delete(connection, query, params) : CursorResult
+    +{abstract} insert_and_retrieve_data(connection, query, params) : list<Row>
+    +{abstract} _execute_query(connection, query, params) : CursorResult
+}
+
+class BaseHelperSqlDao {
+    +factory : ConnectionFactory
+    +default_label : str
+    --
+    +read(connection, query, params) : list<Row>
+    +insert(connection, query, params) : CursorResult
+    +update(connection, query, params) : CursorResult
+    +delete(connection, query, params) : CursorResult
+    +insert_and_retrieve_data(connection, query, params) : list<Row>
+    +_execute_query(connection, query, params) : CursorResult
+    +_execute_and_retrieve(connection, query, params) : list<Row>
+    +{static} _read_from_pandas(connection, query, params) : DataFrame
+    +{static} _convert_params_to_dict(query, params) : tuple
+    +{static} _placeholder_replacement(num) : str
+    +{static} df_placeholders_mapping(df) : tuple
+}
+
+class InjectConnection {
+    +is_write : bool
+    +db_label : str
+    +query_timeout : int
+    --
+    +__call__(func) : Callable
+}
+
+' Relationships
+DaoException <|-- SqlDaoException
+
+AbstractDBDriver <|-- SQLDriver
+BaseDAOInterface <|-- BaseHelperSqlDao
+
+SQLDriver *-- SQLQueryLogger : creates
+SQLDriver --> DbConnectionEntry : uses
+
+DatabaseConnection --> SQLDriver : creates via
+DatabaseConnection --> DbConnectionEntry : uses
+DatabaseConnection --> PoolMetrics : returns
+DatabaseConnection --> HealthStatus : returns
+
+ConnectionFactory o-- "0..*" DatabaseConnection : manages
+
+DatabaseConfig *-- DbConnectionEntry : wraps
+
+ConfigLoader ..> DatabaseConfig : produces
+
+BaseHelperSqlDao --> ConnectionFactory : uses
+
+InjectConnection --> ConnectionFactory : gets connection from
+
+Constants *-- Constants_DatabaseType
+
+LogBuilder --> LogEvent : uses
+LogBuilder --> InfraErrorCode : uses
+
+SQLDriver --> LogBuilder : logs via
+SQLQueryLogger --> LogBuilder : logs via
+
+@enduml
