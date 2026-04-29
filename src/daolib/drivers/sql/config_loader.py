@@ -94,6 +94,7 @@ class ConfigLoader(AbstractConfigLoader):
                     "",
                 )  # Use database field as path
                 logging.info("SQLite database '%s' detected - path: %s", label, path)
+                # SQLite uses SingletonThreadPool which only supports pool_size=1
             else:
                 # Non-SQLite databases require password from mapping
                 password = passwords.get(label, "")
@@ -129,7 +130,11 @@ class ConfigLoader(AbstractConfigLoader):
                 host=config.get(Constants.DBConstants.host, "localhost"),
                 port=config.get(Constants.DBConstants.port, default_port),
                 path=path,  # SQLite file path
-                pool_size=config.get(Constants.DBConstants.pool_size, 10),
+                # SQLite only supports pool_size=1 (SingletonThreadPool); default 10 for others
+                pool_size=config.get(
+                    Constants.DBConstants.pool_size,
+                    1 if system.lower() == Constants.DatabaseType.SQLITE.value else 10,
+                ),
                 max_overflow=config.get(Constants.DBConstants.max_overflow, 5),
                 pool_recycle=config.get(Constants.DBConstants.pool_recycle, 3600),
                 pool_timeout=config.get(Constants.DBConstants.pool_timeout, 30),

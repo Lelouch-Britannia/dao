@@ -202,8 +202,8 @@ convention = "google"
 # PT009/PT027 - unittest-style assertions are fine, BLE001 - catching Exception in test cleanup is acceptable
 # PLC0415 - local imports in tests, S314 - XML parsing in tests, T203 - pprint for debugging
 # B017 - asserting on Exception is acceptable in unittest tests, PD901 - df is acceptable in tests
-"**/tests/**/*" = ["ANN", "PLR2004", "S101", "TID252", "D", "S311", "T201", "PTH", "PT009", "PT027", "BLE001", "PLC0415", "S314", "T203", "B017"]
-"**/test_*.py" = ["ANN", "PLR2004", "S101", "TID252", "D", "S311", "T201", "PTH", "PT009", "PT027", "BLE001", "PLC0415", "S314", "T203", "B017"]
+"**/tests/**/*" = ["ANN", "PLR2004", "S101", "TID252", "D", "S311", "T201", "PTH", "PT009", "PT027", "BLE001", "PLC0415", "S314", "T203", "B017", "S105", "S106", "S108", "PT001", "ARG002", "SIM117", "SLF001"]
+"**/test_*.py" = ["ANN", "PLR2004", "S101", "TID252", "D", "S311", "T201", "PTH", "PT009", "PT027", "BLE001", "PLC0415", "S314", "T203", "B017", "S105", "S106", "S108", "PT001", "ARG002", "SIM117", "SLF001"]
 # CI scripts: allow prints, magic values, assertions, no docstrings
 "ci/**/*" = ["T201", "PLR2004", "S101", "D", "S311", "INP001"]
 # Build scripts: allow prints, subprocess calls, magic values
@@ -214,3 +214,9 @@ convention = "google"
 "**/*.yml" = ["ALL"]
 "**/*.yaml" = ["ALL"]
 "**/*.md" = ["ALL"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-html>=4.2.0",
+]
