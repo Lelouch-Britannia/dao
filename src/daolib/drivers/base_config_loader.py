@@ -1,20 +1,19 @@
 """Abstract base for all config loaders.
 
-Provides shared file-reading utilities (YAML, JSON) and the standard
-interface that both SQL and NoSQL config loaders implement.
+Provides shared file-reading utilities (YAML, JSON) that both SQL and
+NoSQL config loaders inherit.
 
 Extending for a new format:
-    1. Add a ``_read_<format>`` class method here
+    1. Add a ``_read_<format>`` static method here
     2. Call it from the concrete loader's ``load_from_<format>`` method
 
 Extending for a new database family:
     1. Subclass ``AbstractConfigLoader``
-    2. Implement ``load(data, password)`` for that family's config structure
+    2. Implement ``load(data, ...)`` for that family's config structure
 """
 
 import json
 import logging
-from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +23,7 @@ import yaml
 logger = logging.getLogger(__name__)
 
 
-class AbstractConfigLoader(ABC):
+class AbstractConfigLoader:
     """Base class for database config loaders.
 
     Subclasses implement ``load()`` for their specific config structure
@@ -94,17 +93,9 @@ class AbstractConfigLoader(ABC):
         return data
 
     # ------------------------------------------------------------------ #
-    # Interface                                                            #
+    # Interface — subclasses define load() with their own signature       #
     # ------------------------------------------------------------------ #
-
-    @staticmethod
-    @abstractmethod
-    def load(data: dict[str, Any], password: str) -> Any:
-        """Parse a config dict and return the appropriate config object(s).
-
-        Args:
-            data: Raw dict from YAML/JSON/env.
-            password: Database password (never stored in config files).
-
-        """
-        ...
+    # SQL:   load(data, passwords: dict[str, str]) -> list[DatabaseConfig]
+    # NoSQL: load(data, password: str)             -> NoSQLConnectionEntry
+    # Signatures differ too much for a shared abstract contract; the
+    # shared value here is the file-reading utilities above.

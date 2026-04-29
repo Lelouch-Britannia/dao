@@ -3,23 +3,22 @@ from pathlib import Path
 from typing import Any
 
 from daolib.constants import Constants
+from daolib.drivers.base_config_loader import AbstractConfigLoader
 from daolib.drivers.sql.config import DbConnectionEntry
 from daolib.drivers.sql.database_config import DatabaseConfig
-from ioops.entries.file_io_entries import FileReadEntry
-from ioops.mount_io.yaml_file_operator import YamlFileOperator
 
 
 logging = logging.getLogger(__name__)
 
 
-class ConfigLoader:
-    """Load database configurations from YAML files.
+class ConfigLoader(AbstractConfigLoader):
+    """Load database configurations from YAML or JSON files.
 
     Usage:
         loader = ConfigLoader()
         configs = loader.load_from_yaml(
             config_path=Path("config/production.yaml"),
-            password_env_mapping={
+            passwords={
                 "prod-primary": "DB_PASSWORD_PROD_WRITE",
                 "prod-secondary": "DB_PASSWORD_PROD_READ"
             }
@@ -45,27 +44,40 @@ class ConfigLoader:
             List of DatabaseConfig objects
 
         """
-        # Convert Path to string if needed (FileReadEntry expects string)
-        path_str = str(config_path) if isinstance(config_path, Path) else config_path
-        file_entry = FileReadEntry(read_path=path_str)
-        configs = YamlFileOperator().read(file_entry)
+        data = ConfigLoader._read_yaml(config_path)
+        return ConfigLoader.load(data, passwords)
 
-        return ConfigLoader.load(configs, passwords)
+    @staticmethod
+    def load_from_json(
+        config_path: str | Path,
+        passwords: dict[str, str],
+    ) -> list[DatabaseConfig]:
+        """Load database configurations from JSON file.
+
+        Args:
+            config_path: Path to JSON configuration file (string or Path object)
+            passwords: Database passwords mapping with database labels
+
+        Returns:
+            List of DatabaseConfig objects
+
+        """
+        data = ConfigLoader._read_json(config_path)
+        return ConfigLoader.load(data, passwords)
 
     @staticmethod
     def load(
-        data: list[dict[Any, Any]],
+        data: dict[str, Any],
         passwords: dict[str, str],
     ) -> list[DatabaseConfig]:
         """Load database configurations from list of dictionaries.
 
         Args:
-            data: List of database configuration dictionaries
+            data: Database configuration dictionary with a top-level ``databases`` key
             passwords: Database passwords mapping with database labels
 
         """
-        db_list = data[0]
-        databases = db_list.get("databases", {})
+        databases = data.get("databases", {})
 
         db_configs = []
 

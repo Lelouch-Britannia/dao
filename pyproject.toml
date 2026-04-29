@@ -187,7 +187,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["daolib", "ioops"]
+known-first-party = ["daolib"]
 force-single-line = false
 lines-after-imports = 2
 
