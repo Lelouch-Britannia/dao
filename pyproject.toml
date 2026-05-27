@@ -61,16 +61,12 @@ arrow = [
     "pymongoarrow>=1.0.0",
 ]
 
-  mongodb = [
-      "beanie>=1.26.0",
-  ]
-
-  all = [
-      "DAO[postgresql,mysql,sql-server,arrow,mongodb]",
-  ]
+mongodb = [
+    "beanie>=1.26.0",
+]
 
 all = [
-    "DAO[postgresql,mysql,sql-server,arrow]",
+    "DAO[postgresql,mysql,sql-server,arrow,mongodb]",
 ]
 
 
